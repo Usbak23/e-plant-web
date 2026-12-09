@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react",
+    "types": ["node", "jest", "@testing-library/jest-dom"],
+    "baseUrl": ".",
+    "paths": {
+      "test-utils": ["src/mocks/utils/render.tsx"],
+      "@domain/*": [
+        "src/domain/*"
+      ],
+      "@app/*": [
+        "src/*"
+      ],
+      "@presentation/*": [
+        "src/presentation/*"
+      ],
+      "@components/*": [
+        "src/presentation/components/*"
+      ],
+      "@root/*": [
+        "*"
+      ]
+    }
+  }
+}

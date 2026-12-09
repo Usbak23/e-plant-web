@@ -1,0 +1,52 @@
+# ===== STAGE 1: Build =====
+FROM node:18-alpine AS builder
+
+# Install build dependencies for sharp
+RUN apk add --no-cache \
+    libc6-compat \
+    vips-dev \
+    build-base \
+    python3 \
+    make \
+    g++
+
+# Accept build args
+ARG NODE_OPTIONS=--max-old-space-size=6144
+ENV NODE_OPTIONS=$NODE_OPTIONS
+
+WORKDIR /app
+COPY app12/package*.json ./
+RUN npm install --legacy-peer-deps
+
+COPY app12 ./
+
+# Clean any existing build
+RUN rm -rf .next
+
+# Build fresh
+RUN npm run build:server
+
+# ===== STAGE 2: Run Next.js server =====
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy package files and install production deps
+COPY app12/package*.json ./
+RUN npm install --only=production --legacy-peer-deps --no-package-lock
+
+# Create non-root user first
+RUN addgroup -g 1001 -S nodejs
+RUN adduser -S nextjs -u 1001
+
+# Copy built application
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/next.config.js ./next.config.js
+
+# Fix permissions
+RUN chown -R nextjs:nodejs /app
+USER nextjs
+
+EXPOSE 3009
+CMD ["npm", "run", "start"]

@@ -1,0 +1,204 @@
+/* ./assets/css/tailwind.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap');
+
+/* Force body background color */
+body {
+  background-color: #f6f6f6 !important;
+}
+
+.Arvis-drawer::-webkit-scrollbar {
+  width: 0;
+  background: transparent;
+}
+
+.Arvis-drawer {
+  overflow-y: scroll;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+}
+
+.MuiTableRow-hover:hover {
+  background-color: #f6f6f6 !important;
+}
+
+div.react-checkbox-tree {
+  /*border: 1px solid #cbcbcb;*/
+  /*border-radius: 10px;*/
+}
+
+div.react-checkbox-tree > ol, div.react-checkbox-tree > ol > li > ol {
+  list-style-type: none;
+  padding-left: 0;
+}
+
+/**
+ * Level 0
+ */
+div.react-checkbox-tree > ol > li > span.rct-text {
+  border: 1px solid #cbcbcb;
+  margin-bottom: 8px;
+  padding: 8px 0 8px 8px;
+  border-radius: 6px;
+}
+
+div.react-checkbox-tree > ol > li > span.rct-text > span {
+  pointer-events: none;
+}
+
+div.react-checkbox-tree > ol > li > span.rct-text > button.rct-collapse-btn {
+  display: none;
+}
+
+.react-checkbox-tree ol {
+  list-style-type: none;
+  margin: 0;
+}
+
+.rct-node input[type=checkbox] {
+  display: none;
+}
+
+.rct-node-parent {
+  position: relative;
+}
+
+.rct-node-parent button.rct-collapse-btn {
+  position: absolute;
+  right: 0;
+  background: none;
+  border: none;
+  margin-right: 12px;
+}
+
+div.react-checkbox-tree > ol > li > ol > li {
+
+}
+
+.rct-node .rct-text, .rct-node .rct-text label {
+  display: flex;
+  align-items: center;
+  padding: 5px 8px;
+}
+
+.rct-node .rct-title {
+  line-height: 0;
+  padding: 0 8px;
+}
+
+span.rct-checkbox, span.rct-title, span.rct-text > button.rct-collapse-btn {
+  cursor: pointer;
+}
+
+/*div.react-checkbox-tree {}*/
+/*.rct-text input[type='checkbox'] {*/
+/*    display: none;*/
+/*}*/
+
+/*.rct-node-parent {*/
+/*    position: relative;*/
+/*}*/
+
+/*.rct-node-parent button.rct-collapse-btn {*/
+/*    position: absolute;*/
+/*    right: 0;*/
+/*    background: none;*/
+/*    border: none;*/
+/*    margin-right: 12px;*/
+/*}*/
+
+/*.rct-node .rct-text, .rct-node .rct-text label {*/
+/*    display: flex;*/
+/*    align-items: center;*/
+/*    padding: 0px 5px 0px 0px;*/
+/*}*/
+
+/*
+ * Level 1
+ */
+div.react-checkbox-tree > ol > li > ol > li {
+  border: 1px solid #cbcbcb;
+  margin-bottom: 8px;
+  /*padding: 8px 0 8px 8px;*/
+  border-radius: 6px;
+}
+
+/*div.react-checkbox-tree > ol > li:last-child {*/
+/*    margin-bottom: 0;*/
+/*}*/
+
+/*
+ * Level 2
+ */
+div.react-checkbox-tree > ol > li > ol > li > ol > li {
+  padding: 0 0 0 36px;
+  /*border-top: 1px solid #cbcbcb;*/
+}
+
+div.react-checkbox-tree > ol > li > ol > li > ol > li:last-child {
+  padding-bottom: 8px;
+}
+/*
+ * Level 3
+ */
+div.react-checkbox-tree > ol > li > ol > li > ol > li > ol > li {
+  padding: 0 0 0 36px;
+}
+div.react-checkbox-tree > ol > li > ol > li > ol > li > ol > li:last-child {
+  padding: 0 0 8px 36px;
+}
+
+#password_sign_in:-webkit-autofill,
+#password_sign_in:-webkit-autofill:hover, 
+#password_sign_in:-webkit-autofill:focus, 
+#password_sign_in:-webkit-autofill:active{
+  -webkit-text-fill-color: white;
+  -webkit-background-clip: content-box;
+  -webkit-box-shadow: 0 0 0 3000px #515151 inset !important;
+}
+
+
+#email_nip_sign_in:-webkit-autofill,
+#email_nip_sign_in:-webkit-autofill:hover, 
+#email_nip_sign_in:-webkit-autofill:focus, 
+#email_nip_sign_in:-webkit-autofill:active{
+  -webkit-text-fill-color: white;
+  -webkit-background-clip: content-box;
+  -webkit-box-shadow: 0 0 0 3000px #515151 inset !important;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+/* .scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+} */
+
+/* Hide scrollbar for IE, Edge add Firefox */
+/* .scrollbar-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+} */
+
+/* scroll up down text input number */
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* Fix horizontal scroll position reset on production build.
+   MUI TableContainer uses overflow:auto which causes scroll to reset
+   on re-render when component prop is an inline function. */
+.MuiTableContainer-root {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  will-change: scroll-position;
+}
+

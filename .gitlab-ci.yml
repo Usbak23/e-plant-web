@@ -1,0 +1,68 @@
+# default:
+#   image: node:14.18.2
+
+# stages:
+#   - deploy
+
+# variables:
+#   # DEV_APP_BUCKET: "eplant-arvis-engineering-net"
+#   # STG_APP_BUCKET: "eplant-stg-arvis-engineering-net"
+#   DEV_APP_BUCKET: "eplantation-web-dev"
+#   STG_APP_BUCKET: "eplantation-web-stg"
+#   # DEV_CLOUDFRONT_ID: "E2SL0ACO87KJF1"
+#   # STG_CLOUDFRONT_ID: "E6KIBQWNNDZ1W"
+#   DEV_CLOUDFRONT_ID: "E3VPGIS6XHXQ9Q"
+#   STG_CLOUDFRONT_ID: "E241SXZNP752HC"
+
+# app_deploy_dev:
+#   stage: deploy
+#   cache:
+#     key: ${CI_COMMIT_REF_SLUG}
+#     paths:
+#       - app12/yarn.lock
+#       - app12/node_modules/
+#       - app12/.next/cache
+#   script:
+#     - cd app12/
+#     # - echo "Installing dependencies"
+#     # - yarn install --cache-folder .yarn-cache
+#     # - echo "Building app"
+#     # - NODE_OPTIONS="--max_old_space_size=4096"
+#     # - CI=false yarn build
+#     # - echo "Build successful"
+#     - apt-get update && apt-get install -y python3-pip
+#     - pip3 install awscli
+#     - cd out/
+#     - aws s3 cp . s3://$DEV_APP_BUCKET/ --exclude index.html --exclude asset-manifest.json --exclude manifest.json --exclude service-worker.js --cache-control max-age=3600 --metadata-directive REPLACE --recursive
+#     - aws s3 cp index.html s3://$DEV_APP_BUCKET/ --cache-control no-cache --metadata-directive REPLACE
+#     - aws cloudfront create-invalidation --distribution-id $DEV_CLOUDFRONT_ID --path "/index.html"
+#     - echo "Successfully deployed"
+#   when: manual
+#   only:
+#     - remotedev
+
+# app_deploy_stg:
+#   stage: deploy
+#   cache:
+#     key: ${CI_COMMIT_REF_SLUG}
+#     paths:
+#       - app12/yarn.lock
+#       - app12/node_modules/
+#   script:
+#     - cd app12/
+#     - echo "Installing dependencies"
+#     - yarn install
+#     - echo "Building app"
+#     - NODE_OPTIONS="--max_old_space_size=4096"
+#     - CI=false yarn build
+#     - echo "Build successful"
+#     - apt-get update && apt-get install -y python3-pip
+#     - pip3 install awscli
+#     - cd out/
+#     - aws s3 cp . s3://$STG_APP_BUCKET/ --exclude index.html --exclude asset-manifest.json --exclude manifest.json --exclude service-worker.js --cache-control max-age=3600 --metadata-directive REPLACE --recursive
+#     - aws s3 cp index.html s3://$STG_APP_BUCKET/ --cache-control no-cache --metadata-directive REPLACE
+#     - aws cloudfront create-invalidation --distribution-id $STG_CLOUDFRONT_ID --path "/index.html"
+#     - echo "Successfully deployed"
+#   when: manual
+#   only:
+#     - staging
