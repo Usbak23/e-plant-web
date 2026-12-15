@@ -23,7 +23,6 @@ import IconButton from '@mui/material/IconButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
-import Chip from '@mui/material/Chip'
 import CloseIcon from '@mui/icons-material/Close';
 import CreateOrEditGardenTonnageDialog from '@presentation/screens/app/harvest/garden-tonnage/_components/CreateOrEditGardenTonnageDialog'
 import { BlockType } from '@app/model/Block'
@@ -796,16 +795,6 @@ const GardenTonnageTable: React.FC<ComponentProps> = props => {
                         >
                           <TableCell className={s.td} component="th" scope="row">
                             {getDateTimeWithMonths(row?.date) || '-'}
-                            {row?.status === 'draft' && context?.state?.params?.date && String(row?.date).slice(0, 10) < context.state.params.date && (
-                              // Draft carried over from an earlier day (truck staying overnight)
-                              <Chip
-                                size="small"
-                                color="warning"
-                                variant="outlined"
-                                label={`Draft sejak ${String(row.date).slice(8, 10)}/${String(row.date).slice(5, 7)}`}
-                                sx={{ ml: 1, mt: 0.5 }}
-                              />
-                            )}
                           </TableCell>
                           <TableCell className={s.td} >{row?.poNumber || '-'}</TableCell>
                           <TableCell className={s.td} >{row?.driver}</TableCell>

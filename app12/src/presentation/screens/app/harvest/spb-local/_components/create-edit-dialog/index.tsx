@@ -50,16 +50,6 @@ interface SpbLocalFormData {
   items: SpbLocalItem[]
 }
 
-// 'YYYY-MM-DD' -> 'DD/MM'
-const toShortDate = (date?: string) => (date ? `${date.slice(8, 10)}/${date.slice(5, 7)}` : '')
-
-// 'YYYY-MM-DD' one month earlier, formatted with local date parts
-const oneMonthBefore = (date: string) => {
-  const d = new Date(`${date}T00:00:00`)
-  d.setMonth(d.getMonth() - 1)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
 interface MonitoringTphOption {
   tphId: string
   blockId: string
@@ -107,7 +97,6 @@ const CreateEditSpbLocalDialog: React.FC<CreateEditSpbLocalDialogProps> = ({ ini
       plantingYear: item.block?.plantingYear ? (typeof item.block.plantingYear === 'string' ? item.block.plantingYear : JSON.stringify(item.block.plantingYear)) : item.plantingYear || '',
       janjang: item.janjang || 0,
       sisaJanjang: (item.janjang || 0),
-      bpbksDate: item.bpbksDate || initEditValue?.date || '',
     })) || [],
   }), [initEditValue])
 
@@ -154,12 +143,13 @@ const CreateEditSpbLocalDialog: React.FC<CreateEditSpbLocalDialogProps> = ({ ini
   // Load monitoring TPH data
   useEffect(() => {
     if (props.openCloseState[0] && query.divisionId && query.date) {
-      // Remaining janjang from the last month up to the SPB date, so fruit across a month
-      // boundary (e.g. truck loaded on the 31st and the 1st) can still be picked
+      const dateParts = query.date.split('-')
+      const year = dateParts[0]
+      const month = dateParts[1]
       System.instance.ePlantation.monitoringTph.list({
         divisionId: query.divisionId,
-        dateFrom: oneMonthBefore(query.date),
-        dateTo: query.date,
+        month,
+        year,
         limit: 9999,
       }).then((res: any) => {
         const list = res?.data?.response?.docs || res?.data?.response || res?.data?.data || []
@@ -290,12 +280,7 @@ const CreateEditSpbLocalDialog: React.FC<CreateEditSpbLocalDialogProps> = ({ ini
                 <Autocomplete
                   options={gardenTonnageOptions}
                   loading={gardenTonnageLoading}
-                  getOptionLabel={(opt: any) => {
-                    const label = opt.poNumber && opt.item ? `${opt.poNumber} - ${opt.item.serialNumber || opt.item.name}` : opt.poNumber || ''
-                    // Draft carried over from an earlier day (truck staying overnight)
-                    const isCarriedOver = opt.date && query.date && String(opt.date).slice(0, 10) < query.date
-                    return isCarriedOver ? `${label} — draft sejak ${toShortDate(String(opt.date))}` : label
-                  }}
+                  getOptionLabel={(opt: any) => opt.poNumber && opt.item ? `${opt.poNumber} - ${opt.item.serialNumber || opt.item.name}` : opt.poNumber || ''}
                   isOptionEqualToValue={(opt: any, val: any) => opt.id === val?.id}
                   value={selectedGardenTonnage || gardenTonnageOptions.find((o: any) => o.id === values.gardenTonnageId) || null}
                   onChange={(_, newVal: any) => { setFieldValue('gardenTonnageId', newVal?.id || ''); setSelectedGardenTonnage(newVal) }}
@@ -370,10 +355,7 @@ const CreateEditSpbLocalDialog: React.FC<CreateEditSpbLocalDialogProps> = ({ ini
                         openCloseState={[scanQROpen, setScanQROpen]}
                         dispatch={dispatch}
                         onScanSuccess={(data: ScanQRResult) => {
-                          // Oldest harvest date with remaining janjang first
-                          const matchingTph = monitoringTphData
-                            .filter((t) => t.tphId === data.tphId && t.sisaJanjang > 0)
-                            .sort((a, b) => String(a.date).localeCompare(String(b.date)))[0]
+                          const matchingTph = monitoringTphData.find((t) => t.tphId === data.tphId)
                           push({
                             tphId: data.tphId,
                             blockId: data.blockId,
@@ -382,7 +364,6 @@ const CreateEditSpbLocalDialog: React.FC<CreateEditSpbLocalDialogProps> = ({ ini
                             plantingYear: data.plantingYear?.[0]?.toString() || '',
                             janjang: matchingTph?.sisaJanjang ?? 0,
                             sisaJanjang: matchingTph?.sisaJanjang ?? 0,
-                            bpbksDate: matchingTph?.date ? String(matchingTph.date).slice(0, 10) : query.date,
                           })
                         }}
                       />

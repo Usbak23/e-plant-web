@@ -128,7 +128,7 @@ export class TPH extends BaseService {
   }
 
   bulkDownloadCards = (
-    args: { organizationId: string; divisionId?: string; blockId?: string; format: 'pdf' | 'zip'; cardRange?: string; incrementVersion?: boolean } & ArgsOptions
+    args: { organizationId: string; divisionId?: string; blockId?: string; format: 'pdf' | 'zip'; cardRange?: string } & ArgsOptions
   ): Promise<AxiosResponse<Blob>> => {
     const payload = _.omit(cleanObject(args), ['options'])
     const queryParams = querystring.stringify(payload)

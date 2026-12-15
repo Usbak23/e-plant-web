@@ -83,9 +83,6 @@ const CreateOrEditGardenTonnageDialog: React.FC<CreateOrEditWorkForce> = ({ db, 
 
   const isDraft = initEditValue?.status === 'draft'
   const isCompletingDraft = isEdit && isDraft
-  // Draft carried over from an earlier day (truck stayed overnight): it is saved with the weighing (page) date
-  const draftOriginalDate = isCompletingDraft ? String(initEditValue?.date || '').slice(0, 10) : ''
-  const isCarriedOverDraft = Boolean(draftOriginalDate && state?.params?.date && draftOriginalDate < state.params.date)
 
   const itemEdit = initEditValue?.item ? initEditValue?.item?.id : ''
   const initialValue: GardenTonnageFormData = {
@@ -179,8 +176,7 @@ const CreateOrEditGardenTonnageDialog: React.FC<CreateOrEditWorkForce> = ({ db, 
   const loadBpbksAggregate = async (gardenTonnageId: string) => {
     setLoadingBlocks(true)
     try {
-      // All SPB Local of this truck (default page size is 10), possibly across several days
-      const res = await System.instance.ePlantation.spbLocal.list({ divisionId: '', date: '', gardenTonnageId, limit: 9999 })
+      const res = await System.instance.ePlantation.spbLocal.list({ divisionId: '', date: '', gardenTonnageId })
       const spbLocals = res?.data?.response?.docs || []
       const blockMap: Record<string, { blockId: string; blockCode: string; totalJanjang: number }> = {}
       for (const spb of spbLocals) {
@@ -287,12 +283,7 @@ const CreateOrEditGardenTonnageDialog: React.FC<CreateOrEditWorkForce> = ({ db, 
                       onChange={formikProps.handleChange}
                       onBlur={formikProps.handleBlur}
                       error={formikProps.touched.date && Boolean(errors.date)}
-                      helperText={
-                        (formikProps.touched.date && errors.date) ||
-                        (isCarriedOverDraft
-                          ? `Draft dibuat ${getDateTimeArrayIndo(draftOriginalDate)[1]}; tanggal tonase akan disimpan sesuai tanggal penimbangan ini.`
-                          : undefined)
-                      }
+                      helperText={formikProps.touched.date && errors.date}
                       required
                       disabled
                     />

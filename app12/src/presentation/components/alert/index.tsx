@@ -8,6 +8,7 @@ export interface AlertProps {
   code?: string | number
   materialAlertProps?: Omit<MAlertProps, 'severity'>
 }
+
 const Alert: React.FC<AlertProps> = props => {
   const severity = getAlert(props.severity)
   return (

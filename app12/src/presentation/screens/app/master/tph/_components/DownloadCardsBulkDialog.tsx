@@ -42,7 +42,6 @@ export const DownloadCardsBulkDialog: React.FC<DownloadCardsBulkDialogProps> = (
   const [selectedDivision, setSelectedDivision] = useState<string>(initialDivision)
   const [selectedBlockId, setSelectedBlockId] = useState<string>(initialBlockId)
   const [format, setFormat] = useState<'pdf' | 'zip'>('pdf')
-  const [incrementVersion, setIncrementVersion] = useState<boolean>(false)
 
   const [loadingCount, setLoadingCount] = useState<boolean>(false)
   const [cardCount, setCardCount] = useState<number | null>(null)
@@ -158,7 +157,6 @@ export const DownloadCardsBulkDialog: React.FC<DownloadCardsBulkDialogProps> = (
         blockId: selectedBlockId || undefined,
         format,
         cardRange: rangeMode === 'custom' ? cardRangeInput.trim() : undefined,
-        incrementVersion,
       })
 
       let filename = `Cards-TPH.${format}`
@@ -197,8 +195,6 @@ export const DownloadCardsBulkDialog: React.FC<DownloadCardsBulkDialogProps> = (
       setDownloading(false)
     }
   }
-
-  const versionLabel = incrementVersion ? 'versi naik (+1)' : 'versi tetap'
 
   const renderCardStatusAlert = () => {
     if (loadingCount) {
@@ -254,14 +250,14 @@ export const DownloadCardsBulkDialog: React.FC<DownloadCardsBulkDialogProps> = (
         <Alert severity="success">
           Akan mengunduh <b>{selectedCount} kartu TPH</b> (dari total {cardCount} kartu) dalam format{' '}
           <b>{format.toUpperCase()}</b>
-          {rangePreview}, {versionLabel}.
+          {rangePreview}.
         </Alert>
       )
     }
 
     return (
       <Alert severity="success">
-        Ditemukan <b>{cardCount} kartu TPH</b> yang siap diunduh dalam format <b>{format.toUpperCase()}</b>, {versionLabel}.
+        Ditemukan <b>{cardCount} kartu TPH</b> yang siap diunduh dalam format <b>{format.toUpperCase()}</b>.
       </Alert>
     )
   }
@@ -366,40 +362,6 @@ export const DownloadCardsBulkDialog: React.FC<DownloadCardsBulkDialogProps> = (
             </FormControl>
           </Grid>
 
-          <Grid item xs={12}>
-            <FormControl component="fieldset">
-              <FormLabel component="legend" sx={{ fontSize: '0.875rem', fontWeight: 600, color: '#333' }}>
-                Versi Kartu
-              </FormLabel>
-              <RadioGroup
-                value={incrementVersion ? 'increment' : 'keep'}
-                onChange={(e) => setIncrementVersion(e.target.value === 'increment')}
-                sx={{ mt: 0.5 }}
-              >
-                <FormControlLabel
-                  value="keep"
-                  control={<Radio size="small" />}
-                  label={<Typography variant="body2">Tetap (tidak naik) — kartu yang sudah terpasang tetap berlaku</Typography>}
-                />
-                <FormControlLabel
-                  value="increment"
-                  control={<Radio size="small" />}
-                  label={
-                    <Typography variant="body2">
-                      Naikkan versi (+1) — kartu lama tidak berlaku lagi (untuk mengganti kartu hilang/rusak)
-                    </Typography>
-                  }
-                />
-              </RadioGroup>
-            </FormControl>
-            {incrementVersion && (
-              <Alert severity="warning" sx={{ mt: 1 }}>
-                Kartu lama yang sudah terpasang di lapangan <b>tidak bisa discan lagi</b> setelah kartu baru diunduh.
-                Pastikan kartu baru segera dipasang.
-              </Alert>
-            )}
-          </Grid>
-
           {cardCount !== null && cardCount > 0 && (
             <Grid item xs={12}>
               <FormControl component="fieldset" fullWidth>
@@ -492,9 +454,7 @@ export const DownloadCardsBulkDialog: React.FC<DownloadCardsBulkDialogProps> = (
             )}
 
             <Typography variant="caption" color="textSecondary" sx={{ mt: 1.5, display: 'block', fontStyle: 'italic' }}>
-              {incrementVersion
-                ? '* Catatan: Nomor versi cetak (Cetak ke-X) pada setiap kartu yang diunduh akan dinaikkan (+1) di database.'
-                : '* Catatan: Kartu dicetak dengan versi aktif saat ini (database tidak berubah). TPH yang belum pernah dicetak otomatis menjadi versi 1.'}
+              * Catatan: Nomor versi cetak (Cetak ke-X) pada setiap kartu yang diunduh akan otomatis dinaikkan (+1) di database.
             </Typography>
           </Grid>
         </Grid>
