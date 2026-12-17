@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import * as Config from '@root/Config'
 
 interface PhotoCellProps {
@@ -12,17 +12,28 @@ const PhotoCell: React.FC<PhotoCellProps> = ({ rowId, photoType, photoPath, labe
   const [photoError, setPhotoError] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
+  // A new photo gets a new file name, so the stored path is the cache key.
+  // Never derive it from the clock: every re-render would download every photo again.
+  const photoUrl = useMemo(() => {
+    const version = encodeURIComponent((photoPath || '').split('/').pop() || '')
+    return `${Config.ROOT_DOMAIN}/api/eplant-server/web/v0/bpbks/tphs/${rowId}/photo/${photoType}?v=${version}`
+  }, [rowId, photoType, photoPath])
+
+  useEffect(() => {
+    setPhotoError(false)
+    setIsLoading(true)
+  }, [photoUrl])
+
   if (!photoPath || photoError) {
     return <span>-</span>
   }
-
-  const photoUrl = `${Config.ROOT_DOMAIN}/api/eplant-server/web/v0/bpbks/tphs/${rowId}/photo/${photoType}?t=${Date.now()}`
 
   return (
     <a href={photoUrl} target="_blank" rel="noopener noreferrer" title={`Foto ${label}`}>
       <img
         src={photoUrl}
         alt={`Foto ${label}`}
+        loading="lazy"
         style={{
           width: 50,
           height: 50,
