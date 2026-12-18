@@ -9,6 +9,8 @@ import events from '@domain/redux/events'
 import { CacheProvider, EmotionCache } from '@emotion/react'
 import createEmotionCache from '@app/presentation/utils/createEmotionCache'
 import ErrorBoundary from '@app/presentation/components/error-boundary'
+import Router from 'next/router'
+import { logPageView } from '@app/presentation/utils/analytics'
 
 // Client-side cache, shared for the whole session of the user in the browser.
 const clientSideEmotionCache = createEmotionCache()
@@ -79,14 +81,23 @@ const MyAppProd = ({ Component, pageProps, emotionCache = clientSideEmotionCache
     // console.log('🚀 MyAppProd is running in production mode')
   }, [])
 
-  // Force logout user when idle for given time
-  const [str, setString] = React.useState('')
+  // Firebase Analytics: one page view on load and one per client-side navigation
+  React.useEffect(() => {
+    logPageView(Router.pathname)
+    const handleRouteChange = () => logPageView(Router.pathname)
+    Router.events.on('routeChangeComplete', handleRouteChange)
+    return () => {
+      Router.events.off('routeChangeComplete', handleRouteChange)
+    }
+  }, [])
+
+  // Force logout user when idle for given time.
+  // Keep the idle seconds out of React state: setting state every second re-rendered the whole app every second.
   React.useEffect(() => {
     let subscription: any = null
     if (IDLE$) {
       subscription = IDLE$.subscribe((val: number) => {
         const sec = val + 1
-        setString(`${sec}`)
         if (sec === MAX_IDLE_TIME - 1) {
           // TODO: Logout Function here
           events.user.auth.logOut({})

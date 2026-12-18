@@ -26,6 +26,7 @@
     "@tmcw/togeojson": "^4.5.0",
     "axios": "^0.24.0",
     "clsx": "^1.1.1",
+    "firebase": "^11.10.0",
     "formik": "^2.2.9",
     "html5-qrcode": "^2.3.8",
     "js-cookie": "^3.0.1",
